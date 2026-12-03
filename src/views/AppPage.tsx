@@ -9,7 +9,8 @@ type Props = {
   data?: WrappedData;
   /** web 版: ログイン中のスペース */
   space?: string;
-  mode: "web" | "file" | "demo";
+  /** web: OAuth (中継 API) / key: API キー (ブラウザから直接) / file: CLI の出力 / demo: 架空データ */
+  mode: "web" | "key" | "file" | "demo";
   /** CSP の nonce (Worker から返すとき) */
   nonce?: string;
 };
@@ -30,6 +31,7 @@ export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
         <div class="space">
           <span id="spaceLabel"></span>
           {mode === "web" && <> · <a href="/logout">ログアウト</a></>}
+          {mode === "key" && <> · <a href="/key">別のキーで見る</a></>}
         </div>
       </header>
 
@@ -71,6 +73,8 @@ export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
         Backlog Wrapped · 生成日時 <span id="generated"></span> ·{" "}
         {mode === "web"
           ? "集計はあなたのブラウザの中で行い、サーバーにはデータを保存していません"
+          : mode === "key"
+            ? "API キーはブラウザから Backlog に直接送るだけで、このサイトのサーバーには送らず、保存もしていません"
           : mode === "demo"
             ? <>これは架空のデータです。<a href="/">自分の 1 年を見る →</a></>
             : "データはあなたの API キーで取得し、この HTML の中にだけ保存しています"}
@@ -90,9 +94,35 @@ export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
     <div class="loader" id="loader" hidden>
       <div class="loader-box">
         <Brand />
-        <p class="loader-title">あなたの 1 年を集めています</p>
-        <div class="loader-track"><i id="loaderBar"></i></div>
-        <p class="loader-status" id="loaderStatus">Backlog に接続しています…</p>
+        {mode === "key" && (
+          <form class="keyform" id="keyForm" hidden>
+            <p class="loader-title">API キーで見る</p>
+            <label>
+              スペース
+              <input id="keySpace" placeholder="your-space.backlog.com" autocomplete="url" spellcheck={false} required />
+            </label>
+            <label>
+              API キー
+              <input id="keyValue" type="password" autocomplete="off" spellcheck={false} required />
+            </label>
+            <p class="keyform-error" id="keyError" hidden></p>
+            <button class="btn" type="submit">集計する →</button>
+            <ul class="keyform-points">
+              <li>キーはブラウザから Backlog に直接送るだけで、このサイトのサーバーには送りません</li>
+              <li>キーはどこにも保存しません。ページを閉じれば消えます</li>
+              <li>読み取りの API しか呼びません</li>
+            </ul>
+            <p class="keyform-help">
+              API キーは Backlog の「個人設定 → API」で発行できます。使い終わったら同じ画面で削除できます。
+              IP アドレス制限のあるスペースは、許可された回線 (社内ネットワークや VPN) からお使いください。
+            </p>
+          </form>
+        )}
+        <div id="loaderProgress" hidden={mode === "key"}>
+          <p class="loader-title">あなたの 1 年を集めています</p>
+          <div class="loader-track"><i id="loaderBar"></i></div>
+          <p class="loader-status" id="loaderStatus">Backlog に接続しています…</p>
+        </div>
       </div>
     </div>
 

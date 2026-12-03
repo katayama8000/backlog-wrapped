@@ -9,7 +9,7 @@ import { demoData } from "../shared/demo.ts";
 import { AppPage } from "../views/AppPage.tsx";
 import { Landing } from "../views/Landing.tsx";
 import { seal, unseal } from "./seal.ts";
-import { normalizeSpace } from "./space.ts";
+import { normalizeSpace } from "../shared/space.ts";
 
 type Bindings = {
   /** backlog.com / backlog.jp で別々に登録したアプリ。片方だけでもよい */
@@ -45,7 +45,8 @@ app.use(
       scriptSrc: [NONCE],
       styleSrc: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "blob:"],
-      connectSrc: ["'self'"],
+      // API キー方式では、ブラウザから Backlog の API を直接呼ぶ (キーはこのサーバーに送らない)
+      connectSrc: ["'self'", "https://*.backlog.com", "https://*.backlog.jp"],
       frameAncestors: ["'none'"],
       baseUri: ["'none'"],
       objectSrc: ["'none'"],
@@ -124,10 +125,17 @@ app.get("/callback", async (c) => {
       client_secret: client.secret,
     }),
   });
-  const token = res.ok ? ((await res.json().catch(() => null)) as { access_token?: unknown; expires_in?: unknown } | null) : null;
+  const text = await res.text();
+  let token: { access_token?: unknown; expires_in?: unknown } | null = null;
+  try {
+    token = res.ok ? JSON.parse(text) : null;
+  } catch {}
   if (!token || typeof token.access_token !== "string" || !token.access_token) {
-    console.error("token exchange failed", res.status);
-    return c.redirect("/?error=token");
+    // 失敗時の本文は Backlog のエラーメッセージ (トークンは含まない) なので、原因の調査用に残す
+    console.error("token exchange failed", { status: res.status, space, body: res.ok ? "(no access_token)" : text.slice(0, 500) });
+    // API のエラー (JSON) ではなく HTML の 403 なら、スペースの IP アドレス制限で Cloudflare から届いていない
+    const blocked = res.status === 403 && !(res.headers.get("content-type") ?? "").includes("json");
+    return c.redirect(blocked ? "/?error=blocked" : "/?error=token");
   }
   const expiresIn = Number(token.expires_in);
   const ttl = Number.isFinite(expiresIn) && expiresIn > 60 ? Math.min(expiresIn, MAX_SESSION_TTL) : MAX_SESSION_TTL;
@@ -148,6 +156,12 @@ app.get("/dev-login", async (c) => {
 app.get("/logout", (c) => {
   deleteCookie(c, SESSION, { path: "/", secure: true });
   return c.redirect("/");
+});
+
+// API キー方式: スペースとキーはブラウザの中だけで扱う。IP アドレス制限のあるスペースでも、許可された回線からなら使える
+app.get("/key", (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.html(html(<AppPage script={webJs} mode="key" nonce={nonceOf(c)} />));
 });
 
 app.get("/app", async (c) => {
@@ -181,6 +195,9 @@ app.get("/api/*", async (c) => {
   if (upstream.status === 401) {
     deleteCookie(c, SESSION, { path: "/", secure: true });
     return c.json({ error: "unauthorized" }, 401);
+  }
+  if (upstream.status === 403 && !(upstream.headers.get("content-type") ?? "").includes("json")) {
+    return c.json({ error: "blocked" }, 403); // IP アドレス制限など
   }
   // リダイレクトは追わずに失敗として返す (中継先は許可した API だけに限る)
   if (upstream.status >= 300 && upstream.status < 400) return c.json({ error: "unexpected redirect" }, 502);

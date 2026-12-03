@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { seal, unseal } from "../src/worker/seal.ts";
-import { normalizeSpace } from "../src/worker/space.ts";
+import { normalizeSpace } from "../src/shared/space.ts";
 
 test("normalizeSpace: Backlog のドメインだけを受け付ける", () => {
   assert.equal(normalizeSpace("foo.backlog.com"), "foo.backlog.com");

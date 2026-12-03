@@ -7,6 +7,7 @@ const ERRORS: Record<string, string> = {
   token: "Backlog からトークンを取得できませんでした。もう一度お試しください",
   expired: "ログインの有効期限が切れました。もう一度ログインしてください",
   unsupported: "このスペースのドメインにはまだ対応していません",
+  blocked: "このスペースは IP アドレス制限があるため、Backlog でのログインでは接続できません。API キーで見る方法をお試しください",
 };
 
 const css = `
@@ -24,6 +25,8 @@ const css = `
   .error { background: rgba(237,128,119,.12); border: 1px solid rgba(237,128,119,.4); color: #f3a69f; padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
   .points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; color: var(--muted); font-size: 14px; }
   .points li::before { content: "✓"; color: var(--green); font-weight: 800; margin-right: 10px; }
+  .alt { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  .alt a { font-weight: 700; }
   .demo-link { display: inline-block; margin-top: 22px; font-weight: 700; }
   .mock { background: #fff; color: #1b2a24; border-radius: 22px; padding: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 10px var(--green); transform: rotate(2deg); }
   .mock-head { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
@@ -60,7 +63,12 @@ export const Landing = ({ error, year }: { error?: string; year: number }) => (
             Backlog で。
           </h1>
           <p class="sub">起票した課題、完了にした課題、もらったスター。1 年分のアクティビティをストーリーとカードにまとめます。</p>
-          {error && <div class="error">{Object.hasOwn(ERRORS, error) ? ERRORS[error] : "エラーが発生しました"}</div>}
+          {error && (
+            <div class="error">
+              {Object.hasOwn(ERRORS, error) ? ERRORS[error] : "エラーが発生しました"}
+              {error === "blocked" && <> <a href="/key">API キーで見る →</a></>}
+            </div>
+          )}
           <form class="login" action="/login" method="get">
             <label>
               <span>https://</span>
@@ -68,6 +76,9 @@ export const Landing = ({ error, year }: { error?: string; year: number }) => (
             </label>
             <button class="btn" type="submit">Backlog でログイン →</button>
           </form>
+          <p class="alt">
+            IP アドレス制限のあるスペースは <a href="/key">API キーで見る →</a>
+          </p>
           <ul class="points">
             <li>読み取りの API しか呼びません。課題やコメントを変更することはありません</li>
             <li>集計はブラウザの中で行い、サーバーにはデータもトークンも保存しません</li>

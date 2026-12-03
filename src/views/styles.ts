@@ -85,6 +85,16 @@ export const styles = String.raw`
   .loader-track { height: 8px; border-radius: 99px; background: var(--ink-3); overflow: hidden; }
   .loader-track i { display: block; height: 100%; width: 4%; background: var(--green); border-radius: 99px; transition: width .4s ease; }
   .loader-status { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .keyform { display: grid; gap: 14px; }
+  .keyform .loader-title { margin-bottom: 4px; }
+  .keyform label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .keyform input { font: inherit; font-size: 16px; color: var(--text); background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; outline: 0; }
+  .keyform input:focus { border-color: var(--green); }
+  .keyform .btn { padding: 13px 18px; }
+  .keyform-error { margin: 0; color: #f3a69f; font-size: 13px; }
+  .keyform-points { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+  .keyform-points li::before { content: "✓"; color: var(--green); font-weight: 800; margin-right: 8px; }
+  .keyform-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
   /* ---------- story ---------- */
   .play { margin-top: 18px; }
   .story { position: fixed; inset: 0; z-index: 50; background: rgba(4, 8, 7, .96); display: none; place-items: center; }
