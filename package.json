@@ -1,0 +1,23 @@
+{
+  "name": "backlog-wrapped",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --disable-warning=ExperimentalWarning scripts/build.ts",
+    "dev": "pnpm -s build && wrangler dev",
+    "deploy": "pnpm -s build && wrangler deploy",
+    "wrapped": "pnpm -s build && node dist/cli.mjs",
+    "typecheck": "pnpm -s build && tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts"
+  },
+  "dependencies": {
+    "hono": "^4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.40.0"
+  },
+  "packageManager": "pnpm@12.18.0"
+}
