@@ -292,29 +292,22 @@ export function mount(D: WrappedData): void {
 
   type CardFn = (W: number, H: number) => string;
   const STYLES: Record<string, [string, CardFn]> = { ticket: ["チケット", ticketCard], bento: ["ベント", bentoCard], poster: ["ポスター", posterCard] };
-  const SIZES: Record<string, [string, number, number]> = { story: ["ストーリー 9:16", 1080, 1920], square: ["スクエア 1:1", 1080, 1080], wide: ["ワイド 4:3", 1200, 900] };
+  const W = 1080, H = 1080;
   const query = new URLSearchParams(location.search);
-  const state = {
-    style: STYLES[query.get("style") ?? ""] ? query.get("style")! : "ticket",
-    size: SIZES[query.get("size") ?? ""] ? query.get("size")! : "square",
-  };
+  const state = { style: STYLES[query.get("style") ?? ""] ? query.get("style")! : "ticket" };
 
   function svgFor(): string {
-    const [, W, H] = SIZES[state.size];
     const body = STYLES[state.style][1](W, H);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="${state.size}">${body}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="square">${body}</svg>`;
   }
   function render(): void {
     $("stage").innerHTML = svgFor();
-    const segs: [string, "style" | "size", Record<string, [string, ...unknown[]]>][] = [["styleSeg", "style", STYLES], ["sizeSeg", "size", SIZES]];
-    for (const [segId, key, table] of segs) {
-      $(segId).innerHTML = Object.entries(table).map(([k, v]) => `<button data-k="${k}" aria-pressed="${state[key] === k}">${v[0]}</button>`).join("");
-      $(segId).onclick = (e) => { const k = (e.target as HTMLElement).dataset.k; if (k) { state[key] = k; render(); } };
-    }
+    const seg = $("styleSeg");
+    seg.innerHTML = Object.entries(STYLES).map(([k, v]) => `<button data-k="${k}" aria-pressed="${state.style === k}">${v[0]}</button>`).join("");
+    seg.onclick = (e) => { const k = (e.target as HTMLElement).dataset.k; if (k) { state.style = k; render(); } };
   }
   $("download").onclick = async () => {
     const svg = svgFor();
-    const [, W, H] = SIZES[state.size];
     const img = new Image();
     const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     img.src = svgUrl;
@@ -324,7 +317,7 @@ export function mount(D: WrappedData): void {
     canvas.toBlob((blob) => {
       if (!blob) return;
       const href = URL.createObjectURL(blob);
-      Object.assign(document.createElement("a"), { href, download: `backlog-wrapped-${D.year}-${state.style}-${state.size}.png` }).click();
+      Object.assign(document.createElement("a"), { href, download: `backlog-wrapped-${D.year}-${state.style}.png` }).click();
       setTimeout(() => URL.revokeObjectURL(href), 10_000);
     }, "image/png");
   };

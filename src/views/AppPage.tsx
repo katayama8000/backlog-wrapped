@@ -53,7 +53,6 @@ export const AppPage = ({ script, data, mode, nonce }: Props) => (
       <Section title="カードをダウンロード" lead="スタイルとサイズを選んで PNG で保存できます。カードには数字だけを載せ、プロジェクト名や課題名は入れません。">
         <div class="controls">
           <div><span class="seg-label">スタイル</span><span class="seg" id="styleSeg"></span></div>
-          <div><span class="seg-label">サイズ</span><span class="seg" id="sizeSeg"></span></div>
           <button class="btn" id="download">PNG を保存 ↓</button>
         </div>
         <div class="stage" id="stage"></div>
