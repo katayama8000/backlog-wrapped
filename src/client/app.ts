@@ -451,11 +451,7 @@ export function mount(D: WrappedData): void {
     {
       bg: C.ink, ms: 9000,
       html: `<div class="eyebrow in">WRAPPED ${D.year}</div>
-        <div class="final pop" ${dl(0.2)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">${ticketCard(1080, 1080)}</svg></div>
-        <div class="actions in" ${dl(0.8)}>
-          <button data-act="replay" class="ghost">↺ もう一度</button>
-          <button data-act="close">まとめとカードを見る →</button>
-        </div>`,
+        <div class="final pop" ${dl(0.2)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080">${ticketCard(1080, 1080)}</svg></div>`,
     },
   ];
 
@@ -486,7 +482,6 @@ export function mount(D: WrappedData): void {
   $("storyHead").innerHTML = `
     ${D.user.avatar ? `<img src="${esc(D.user.avatar)}" alt="">` : ""}
     <span>Backlog Wrapped ${D.year}</span><span class="sp"></span>
-    <button id="storyPause" aria-label="一時停止">❚❚</button>
     <button id="storyClose" aria-label="閉じる">✕</button>`;
 
   function showSlide(i: number): void {
@@ -501,11 +496,10 @@ export function mount(D: WrappedData): void {
       runCountUps(el);
     });
   }
-  /** ボタンやスペースキーでの一時停止 (長押しを離しても再開しない) */
+  /** スペースキーでの一時停止 (長押しを離しても再開しない) */
   function setPaused(paused: boolean): void {
     player.paused = paused;
     player.userPaused = paused;
-    $("storyPause").textContent = paused ? "▶" : "❚❚";
   }
   function tick(t: number): void {
     const dt = player.last ? t - player.last : 0;
@@ -549,15 +543,9 @@ export function mount(D: WrappedData): void {
   const isTap = () => performance.now() - player.downAt < 250;
   $("tapPrev").onclick = () => isTap() && showSlide(player.idx - 1);
   $("tapNext").onclick = () => isTap() && showSlide(player.idx + 1);
-  slidesEl.addEventListener("click", (e) => {
-    const act = (e.target as HTMLElement).closest<HTMLElement>("[data-act]")?.dataset.act;
-    if (act === "replay") openStory();
-    if (act === "close") closeStory();
-  });
   $("storyHead").addEventListener("click", (e) => {
     const id = (e.target as HTMLElement).id;
     if (id === "storyClose") closeStory();
-    if (id === "storyPause") setPaused(!player.paused);
   });
   document.addEventListener("keydown", (e) => {
     if (!storyEl.classList.contains("open")) return;

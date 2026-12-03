@@ -141,9 +141,6 @@ export const styles = String.raw`
   .slide .cal div { aspect-ratio: 1; border-radius: 1.6cqw; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 3.6cqw; font-weight: 800; }
   .slide .cal .hit { background: var(--green); color: var(--ink); }
   .slide .final svg { width: 100%; height: auto; border-radius: 3cqw; box-shadow: 0 4cqw 10cqw rgba(0,0,0,.4); }
-  .slide .actions { position: relative; z-index: 4; display: flex; gap: 2.4cqw; margin-top: 2cqw; }
-  .slide .actions button { font: inherit; font-size: 3.8cqw; font-weight: 800; border-radius: 2.4cqw; padding: 2.4cqw 4cqw; border: 0; cursor: pointer; background: var(--green); color: var(--ink); }
-  .slide .actions button.ghost { background: rgba(255,255,255,.12); color: var(--text); }
   .slide .stripes { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; }
   .slide .stripes i { height: 1.6cqw; transform: scaleX(0); transform-origin: left; animation: grow .8s cubic-bezier(.2,.8,.2,1) forwards; }
 

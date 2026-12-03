@@ -7,10 +7,8 @@ type Props = {
   script: string;
   /** static 版: 集計済みのデータ */
   data?: WrappedData;
-  /** web 版: ログイン中のスペース */
-  space?: string;
-  /** web: OAuth (中継 API) / key: API キー (ブラウザから直接) / file: CLI の出力 / demo: 架空データ */
-  mode: "web" | "key" | "file" | "demo";
+  /** key: API キー (ブラウザから直接) / file: CLI の出力 / demo: 架空データ */
+  mode: "key" | "file" | "demo";
   /** CSP の nonce (Worker から返すとき) */
   nonce?: string;
 };
@@ -23,14 +21,13 @@ const Section = ({ title, lead, children }: { title: string; lead: string; child
   </section>
 );
 
-export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
+export const AppPage = ({ script, data, mode, nonce }: Props) => (
   <Layout title="Backlog Wrapped">
     <div class="wrap">
       <header class="top">
         <Brand year="" />
         <div class="space">
           <span id="spaceLabel"></span>
-          {mode === "web" && <> · <a href="/logout">ログアウト</a></>}
           {mode === "key" && <> · <a href="/key">別のキーで見る</a></>}
         </div>
       </header>
@@ -71,9 +68,7 @@ export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
 
       <footer>
         Backlog Wrapped · 生成日時 <span id="generated"></span> ·{" "}
-        {mode === "web"
-          ? "集計はあなたのブラウザの中で行い、サーバーにはデータを保存していません"
-          : mode === "key"
+        {mode === "key"
             ? "API キーはブラウザから Backlog に直接送るだけで、このサイトのサーバーには送らず、保存もしていません"
           : mode === "demo"
             ? <>これは架空のデータです。<a href="/">自分の 1 年を見る →</a></>
@@ -126,7 +121,7 @@ export const AppPage = ({ script, data, space, mode, nonce }: Props) => (
       </div>
     </div>
 
-    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `window.__WRAPPED__=${inlineJson(data)};window.__SPACE__=${inlineJson(space)};` }} />
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `window.__WRAPPED__=${inlineJson(data)};` }} />
     <script nonce={nonce} type="module" dangerouslySetInnerHTML={{ __html: script }} />
   </Layout>
 );

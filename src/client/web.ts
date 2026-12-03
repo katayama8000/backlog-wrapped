@@ -1,12 +1,10 @@
-// Web 版: 1 年分を集めて、ブラウザの中で集計して表示する。
-// - OAuth: このサイトの中継 API (/api/*) を呼ぶ (トークンは暗号化クッキーの中)
-// - API キー: ブラウザから Backlog の API を直接呼ぶ (キーはこのサイトのサーバーに送らない)
+// Web 版: API キーでブラウザから Backlog の API を直接呼び、1 年分を集めてブラウザの中で集計して表示する。
+// キーはこのサイトのサーバーには送らず、どこにも保存しない。
 import { aggregate, clampYear, fetchYear, toDataUrl, type Get } from "../shared/aggregate.ts";
 import { normalizeSpace } from "../shared/space.ts";
 import { mount } from "./app.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const oauthSpace = (window as unknown as { __SPACE__: string | null }).__SPACE__;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const year = clampYear(new URLSearchParams(location.search).get("year"), new Date(), timeZone);
 
@@ -43,7 +41,6 @@ function withRetry(send: (path: string, qs: URLSearchParams) => Promise<Response
   };
 }
 
-const viaProxy = withRetry((path, qs) => fetch(`/api/${path}?${qs}`, { credentials: "same-origin" }));
 const direct = (space: string, apiKey: string) =>
   withRetry((path, qs) => {
     qs.set("apiKey", apiKey);
@@ -74,13 +71,7 @@ async function run(get: Get, space: string): Promise<void> {
   mount(data);
 }
 
-if (oauthSpace) {
-  run(viaProxy, oauthSpace).catch((e) => {
-    if (e instanceof AuthError) return void (location.href = "/?error=expired");
-    console.error(e);
-    status.innerHTML = `集計に失敗しました。<a href="">もう一度試す</a> / <a href="/logout">ログインし直す</a>`;
-  });
-} else {
+{
   const form = $<HTMLFormElement>("keyForm");
   const error = $("keyError");
   const showError = (message: string) => {

@@ -4,6 +4,4 @@
   "main": "src/worker/index.tsx",
   "compatibility_date": "2025-09-01",
   "observability": { "enabled": true }
-  // シークレット (wrangler secret put で設定):
-  //   SESSION_SECRET, BACKLOG_COM_CLIENT_ID / _SECRET, BACKLOG_JP_CLIENT_ID / _SECRET
 }
